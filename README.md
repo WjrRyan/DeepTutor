@@ -69,12 +69,92 @@
 ## ✨ Key Features
 
 - **Unified Chat Workspace** — Five modes, one thread. Chat, Deep Solve, Quiz Generation, Deep Research, and Math Animator share the same context — start a conversation, escalate to multi-agent problem solving, generate quizzes, then deep-dive into research, all without losing a single message.
+- **Conversational Classroom Builder (DeepTutor x OpenMAIC)** — Turn a tutoring conversation into an interactive classroom. DeepTutor packages the latest chat context, selected knowledge bases, and learner intent into an editable classroom brief, then sends it to OpenMAIC for classroom generation.
 - **Personal TutorBots** — Not chatbots — autonomous tutors. Each TutorBot lives in its own workspace with its own memory, personality, and skill set. They set reminders, learn new abilities, and evolve as you grow. Powered by [nanobot](https://github.com/HKUDS/nanobot).
 - **AI Co-Writer** — A Markdown editor where AI is a first-class collaborator. Select text, rewrite, expand, or summarize — drawing from your knowledge base and the web. Every piece feeds back into your learning ecosystem.
 - **Guided Learning** — Turn your materials into structured, visual learning journeys. DeepTutor designs multi-step plans, generates interactive pages for each knowledge point, and lets you discuss alongside each step.
 - **Knowledge Hub** — Upload PDFs, Markdown, and text files to build RAG-ready knowledge bases. Organize insights across sessions in color-coded notebooks. Your documents don't just sit there — they actively power every conversation.
 - **Persistent Memory** — DeepTutor builds a living profile of you: what you've studied, how you learn, and where you're heading. Shared across all features and TutorBots, it gets sharper with every interaction.
 - **Agent-Native CLI** — Every capability, knowledge base, session, and TutorBot is one command away. Rich terminal output for humans, structured JSON for AI agents and pipelines. Hand DeepTutor a [`SKILL.md`](SKILL.md) and your agents can operate it autonomously.
+
+---
+
+## 🧩 DeepTutor x OpenMAIC
+
+DeepTutor now supports an end-to-end lesson creation loop:
+
+1. **Discuss the teaching goal in chat**  
+   Example: “I need a 20-minute lesson on vector dot product for high school students.”
+2. **Review the generated classroom intent**  
+   DeepTutor opens a confirmation dialog with `topic`, `goal`, `learner level`, `duration`, `teaching style`, and `preferred scenes`.
+3. **Generate the interactive classroom in OpenMAIC**  
+   After confirmation, DeepTutor creates an OpenMAIC job and shows progress directly inside the chat workspace.
+4. **Save the result back into DeepTutor**  
+   Completed classroom summaries, links, weak concepts, and next-step recommendations are written back to the session and notebook flow.
+
+### Why this integration matters
+
+- **Chat-first workflow** — Teachers do not need to leave the tutoring conversation to prepare a classroom.
+- **Grounded generation** — The classroom request can inherit the current conversation, learner framing, and knowledge-base context.
+- **Human confirmation before generation** — DeepTutor suggests a classroom plan, but the teacher can edit it before sending.
+- **Persistent teaching artifacts** — Completed classroom outputs stay attached to the DeepTutor learning workspace.
+
+### Screenshots
+
+#### Chat workspace with synced classroom card
+
+![DeepTutor OpenMAIC workspace](assets/README/screenshots/chat-workspace.png)
+
+#### Classroom intent confirmation before generation
+
+![DeepTutor OpenMAIC intent dialog](assets/README/screenshots/classroom-intent-dialog.png)
+
+### Integration architecture
+
+The OpenMAIC path is intentionally thin and composable:
+
+- **Frontend orchestration** lives in the existing chat workspace.
+- **Intent drafting** converts a `MessageRequestSnapshot` plus the latest assistant response into an editable classroom payload.
+- **Backend classroom service** persists classroom jobs, calls OpenMAIC, polls status, and syncs results back into notebook/chat storage.
+- **Result cards** show queued, running, ready, failed, and synced states directly in the conversation thread.
+
+### Classroom generation flow
+
+| Step | DeepTutor responsibility | OpenMAIC responsibility |
+|:--|:--|:--|
+| 1. Lesson request | Capture teacher intent from chat | — |
+| 2. Draft review | Build editable classroom brief | — |
+| 3. Job creation | Submit classroom payload | Create classroom generation job |
+| 4. Polling | Track job state in chat UI | Update generation progress |
+| 5. Result sync | Save summary, artifacts, follow-up context | Return classroom result + classroom URL |
+
+### What gets sent to OpenMAIC
+
+DeepTutor prepares a compact classroom brief with:
+
+- `topic`
+- `goal`
+- `language`
+- `duration_minutes`
+- `learner_level`
+- `teaching_style`
+- `preferred_output_scenes`
+- `assistant_message`
+- `knowledge-base context`
+- learner memory summary when available
+
+### Current MVP behavior
+
+The current integrated MVP focuses on the teacher-facing core loop:
+
+- Start from a normal chat answer
+- Click **Build classroom**
+- Edit the classroom intent
+- Create and monitor the OpenMAIC classroom job
+- Open the classroom link when ready
+- Sync classroom results back into DeepTutor notebooks and chat history
+
+Planned next steps include automated follow-up actions such as homework generation, next-lesson planning, and richer teacher workflow automation.
 
 ---
 
@@ -142,6 +222,18 @@ EMBEDDING_API_KEY=sk-xxx
 EMBEDDING_HOST=https://api.openai.com/v1
 EMBEDDING_DIMENSION=3072
 ```
+
+If you want to enable the OpenMAIC classroom generation flow, also set:
+
+```dotenv
+# OpenMAIC Integration (Optional)
+OPENMAIC_BASE_URL=http://localhost:3000
+OPENMAIC_API_KEY=
+OPENMAIC_GENERATE_PATH=/api/generate-classroom
+OPENMAIC_JOB_PATH_TEMPLATE=/api/generate-classroom/{job_id}
+```
+
+`OPENMAIC_BASE_URL` is the only required OpenMAIC field. The others can keep their defaults unless your OpenMAIC deployment exposes a different API shape.
 
 <details>
 <summary><b>Supported LLM Providers</b></summary>
@@ -216,6 +308,28 @@ python -m deeptutor.api.run_server
 
 # Frontend (Next.js) — in a separate terminal
 cd web && npm run dev -- -p 3782
+```
+
+If OpenMAIC is running separately, make sure it is reachable from the DeepTutor backend using the `OPENMAIC_BASE_URL` above.
+
+### Option C — DeepTutor x OpenMAIC Demo Flow
+
+Once the services are running:
+
+1. Open `http://localhost:3782`
+2. Start a normal chat request for a lesson or teaching plan
+3. Wait for the assistant response
+4. Click **Build classroom**
+5. Review the classroom intent dialog
+6. Confirm generation
+7. Watch the classroom card appear in the chat workspace
+8. Open the generated classroom once it is ready
+
+Recommended first prompt:
+
+```text
+I need to teach vector dot product to high school students tomorrow.
+Help me prepare a 20-minute interactive lesson with clear visuals and a quick quiz.
 ```
 
 | Service | Default Port |

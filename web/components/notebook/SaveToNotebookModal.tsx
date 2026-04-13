@@ -12,7 +12,8 @@ type RecordType =
   | "research"
   | "co_writer"
   | "chat"
-  | "guided_learning";
+  | "guided_learning"
+  | "classroom";
 
 interface NotebookSummary {
   id: string;

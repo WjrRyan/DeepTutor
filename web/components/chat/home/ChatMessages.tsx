@@ -256,6 +256,8 @@ export function ChatMessageList({
   onAnswerNow,
   onCopyAssistantMessage,
   onRetryMessage,
+  onGenerateClassroom,
+  isGeneratingClassroom,
   onConfirmOutline,
 }: {
   messages: ChatMessageItem[];
@@ -271,6 +273,11 @@ export function ChatMessageList({
   ) => void;
   onCopyAssistantMessage: (content: string) => void | Promise<void>;
   onRetryMessage: (snapshot?: MessageRequestSnapshot) => void;
+  onGenerateClassroom?: (
+    snapshot?: MessageRequestSnapshot,
+    assistantMsg?: { content: string; events?: StreamEvent[] },
+  ) => void;
+  isGeneratingClassroom?: boolean;
   onConfirmOutline?: (outline: Array<{ title: string; overview: string }>, topic: string, researchConfig?: Record<string, unknown> | null) => void;
 }) {
   const { t } = useTranslation();
@@ -413,6 +420,11 @@ export function ChatMessageList({
           showActions &&
           (!pairedUserMessage?.capability || pairedUserMessage?.capability === "chat") &&
           Boolean(pairedUserMessage?.requestSnapshot);
+        const showClassroom =
+          showActions &&
+          (!pairedUserMessage?.capability || pairedUserMessage?.capability === "chat") &&
+          Boolean(pairedUserMessage?.requestSnapshot) &&
+          Boolean(sessionId);
 
         const costSummary = (() => {
           if (!msgDone) return null;
@@ -443,6 +455,19 @@ export function ChatMessageList({
                       label="Copy"
                       onClick={() => void onCopyAssistantMessage(msg.content)}
                     />
+                    {showClassroom && onGenerateClassroom ? (
+                      <RoughActionButton
+                        icon={BookOpen}
+                        label="Build classroom"
+                        onClick={() =>
+                          onGenerateClassroom(pairedUserMessage?.requestSnapshot, {
+                            content: msg.content,
+                            events: msg.events,
+                          })
+                        }
+                        disabled={isGeneratingClassroom}
+                      />
+                    ) : null}
                     {showRetry && (
                       <RoughActionButton
                         icon={RotateCcw}

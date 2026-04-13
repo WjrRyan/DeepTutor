@@ -525,7 +525,7 @@ export default function KnowledgePage() {
   const openNotebookRecord = (record: NotebookRecord) => {
     const sessionId = String(record.metadata?.session_id || "");
     if (!sessionId) return;
-    if (record.type === "chat") {
+    if (record.type === "chat" || record.type === "classroom") {
       router.push(`/?session=${encodeURIComponent(sessionId)}`);
       return;
     }
@@ -549,6 +549,8 @@ export default function KnowledgePage() {
         return { label: t("Co-Writer"), color: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300", icon: PenLine };
       case "research":
         return { label: t("Research"), color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300", icon: Search };
+      case "classroom":
+        return { label: t("Interactive Classroom"), color: "bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/40 dark:text-fuchsia-300", icon: GraduationCap };
       default:
         return { label: type, color: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400", icon: NotebookPen };
     }

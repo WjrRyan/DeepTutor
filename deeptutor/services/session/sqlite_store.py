@@ -145,6 +145,37 @@ class SQLiteSessionStore:
 
                 CREATE INDEX IF NOT EXISTS idx_turn_events_turn_seq
                     ON turn_events(turn_id, seq);
+
+                CREATE TABLE IF NOT EXISTS classroom_sessions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    job_id TEXT NOT NULL UNIQUE,
+                    session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+                    source_message_ids_json TEXT DEFAULT '[]',
+                    topic TEXT NOT NULL DEFAULT '',
+                    goal TEXT DEFAULT '',
+                    language TEXT DEFAULT 'en',
+                    learner_level TEXT DEFAULT '',
+                    teaching_style TEXT DEFAULT '',
+                    kb_context_json TEXT DEFAULT '[]',
+                    memory_summary TEXT DEFAULT '',
+                    preferred_output_scenes_json TEXT DEFAULT '[]',
+                    status TEXT NOT NULL DEFAULT 'queued',
+                    classroom_id TEXT DEFAULT '',
+                    classroom_url TEXT DEFAULT '',
+                    poll_url TEXT DEFAULT '',
+                    estimated_ready_seconds INTEGER DEFAULT 0,
+                    remote_payload_json TEXT DEFAULT '{}',
+                    result_json TEXT DEFAULT '{}',
+                    sync_status TEXT DEFAULT 'pending',
+                    follow_up_status TEXT DEFAULT 'pending',
+                    error_message TEXT DEFAULT '',
+                    synced_at REAL,
+                    created_at REAL NOT NULL,
+                    updated_at REAL NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_classroom_sessions_session_updated
+                    ON classroom_sessions(session_id, updated_at DESC);
                 """
             )
             columns = {row[1] for row in conn.execute("PRAGMA table_info(sessions)").fetchall()}
@@ -154,9 +185,9 @@ class SQLiteSessionStore:
                 )
             conn.commit()
 
-    async def _run(self, fn, *args):
+    async def _run(self, fn, *args, **kwargs):
         async with self._lock:
-            return await asyncio.to_thread(fn, *args)
+            return await asyncio.to_thread(fn, *args, **kwargs)
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path)
@@ -730,6 +761,168 @@ class SQLiteSessionStore:
         session["messages"] = await self.get_messages(session_id)
         session["active_turns"] = await self.list_active_turns(session_id)
         return session
+
+    def _serialize_classroom_session(self, row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "job_id": row["job_id"],
+            "session_id": row["session_id"],
+            "source_message_ids": _json_loads(row["source_message_ids_json"], []),
+            "topic": row["topic"] or "",
+            "goal": row["goal"] or "",
+            "language": row["language"] or "en",
+            "learner_level": row["learner_level"] or "",
+            "teaching_style": row["teaching_style"] or "",
+            "kb_context": _json_loads(row["kb_context_json"], []),
+            "memory_summary": row["memory_summary"] or "",
+            "preferred_output_scenes": _json_loads(row["preferred_output_scenes_json"], []),
+            "status": row["status"] or "queued",
+            "classroom_id": row["classroom_id"] or "",
+            "classroom_url": row["classroom_url"] or "",
+            "poll_url": row["poll_url"] or "",
+            "estimated_ready_seconds": int(row["estimated_ready_seconds"] or 0),
+            "remote_payload": _json_loads(row["remote_payload_json"], {}),
+            "result": _json_loads(row["result_json"], {}),
+            "sync_status": row["sync_status"] or "pending",
+            "follow_up_status": row["follow_up_status"] or "pending",
+            "error_message": row["error_message"] or "",
+            "synced_at": row["synced_at"],
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+        }
+
+    def _create_classroom_session_sync(
+        self,
+        *,
+        session_id: str,
+        job_id: str,
+        source_message_ids: list[int] | None = None,
+        topic: str,
+        goal: str = "",
+        language: str = "en",
+        learner_level: str = "",
+        teaching_style: str = "",
+        kb_context: list[str] | None = None,
+        memory_summary: str = "",
+        preferred_output_scenes: list[str] | None = None,
+        status: str = "queued",
+        classroom_id: str = "",
+        classroom_url: str = "",
+        poll_url: str = "",
+        estimated_ready_seconds: int = 0,
+        remote_payload: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        now = time.time()
+        with self._connect() as conn:
+            session = conn.execute("SELECT id FROM sessions WHERE id = ?", (session_id,)).fetchone()
+            if session is None:
+                raise ValueError(f"Session not found: {session_id}")
+            conn.execute(
+                """
+                INSERT INTO classroom_sessions (
+                    job_id, session_id, source_message_ids_json, topic, goal, language,
+                    learner_level, teaching_style, kb_context_json, memory_summary,
+                    preferred_output_scenes_json, status, classroom_id, classroom_url,
+                    poll_url, estimated_ready_seconds, remote_payload_json,
+                    result_json, sync_status, follow_up_status, error_message, synced_at,
+                    created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}', 'pending', 'pending', '', NULL, ?, ?)
+                """,
+                (
+                    job_id,
+                    session_id,
+                    _json_dumps(source_message_ids or []),
+                    topic,
+                    goal,
+                    language,
+                    learner_level,
+                    teaching_style,
+                    _json_dumps(kb_context or []),
+                    memory_summary,
+                    _json_dumps(preferred_output_scenes or []),
+                    status,
+                    classroom_id,
+                    classroom_url,
+                    poll_url,
+                    int(estimated_ready_seconds or 0),
+                    _json_dumps(remote_payload or {}),
+                    now,
+                    now,
+                ),
+            )
+            conn.commit()
+            row = conn.execute(
+                "SELECT * FROM classroom_sessions WHERE job_id = ?",
+                (job_id,),
+            ).fetchone()
+        if row is None:  # pragma: no cover - defensive branch
+            raise ValueError(f"Failed to create classroom session: {job_id}")
+        return self._serialize_classroom_session(row)
+
+    async def create_classroom_session(self, **kwargs: Any) -> dict[str, Any]:
+        return await self._run(self._create_classroom_session_sync, **kwargs)
+
+    def _get_classroom_session_sync(self, job_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM classroom_sessions WHERE job_id = ?",
+                (job_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return self._serialize_classroom_session(row)
+
+    async def get_classroom_session(self, job_id: str) -> dict[str, Any] | None:
+        return await self._run(self._get_classroom_session_sync, job_id)
+
+    def _list_classroom_sessions_sync(self, session_id: str, limit: int = 20) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT *
+                FROM classroom_sessions
+                WHERE session_id = ?
+                ORDER BY updated_at DESC
+                LIMIT ?
+                """,
+                (session_id, limit),
+            ).fetchall()
+        return [self._serialize_classroom_session(row) for row in rows]
+
+    async def list_classroom_sessions(self, session_id: str, limit: int = 20) -> list[dict[str, Any]]:
+        return await self._run(self._list_classroom_sessions_sync, session_id, limit)
+
+    def _update_classroom_session_sync(self, job_id: str, **fields: Any) -> bool:
+        if not fields:
+            return False
+        mappings = {
+            "source_message_ids": "source_message_ids_json",
+            "kb_context": "kb_context_json",
+            "preferred_output_scenes": "preferred_output_scenes_json",
+            "remote_payload": "remote_payload_json",
+            "result": "result_json",
+        }
+        prepared: dict[str, Any] = {}
+        for key, value in fields.items():
+            column = mappings.get(key, key)
+            if column.endswith("_json"):
+                prepared[column] = _json_dumps(value)
+            else:
+                prepared[column] = value
+        prepared["updated_at"] = time.time()
+
+        assignments = ", ".join(f"{column} = ?" for column in prepared)
+        values = list(prepared.values()) + [job_id]
+        with self._connect() as conn:
+            cur = conn.execute(
+                f"UPDATE classroom_sessions SET {assignments} WHERE job_id = ?",
+                values,
+            )
+            conn.commit()
+        return cur.rowcount > 0
+
+    async def update_classroom_session(self, job_id: str, **fields: Any) -> bool:
+        return await self._run(self._update_classroom_session_sync, job_id, **fields)
 
 
 _instance: SQLiteSessionStore | None = None

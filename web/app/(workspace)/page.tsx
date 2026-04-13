@@ -23,7 +23,17 @@ import type { SelectedRecord } from "@/app/(workspace)/guide/types";
 import type { SelectedHistorySession } from "@/components/chat/HistorySessionPicker";
 import ChatComposer from "@/components/chat/home/ChatComposer";
 import { ChatMessageList } from "@/components/chat/home/ChatMessages";
-import { apiUrl } from "@/lib/api";
+import {
+  createOpenMAICClassroom,
+  getOpenMAICClassroom,
+  listOpenMAICClassrooms,
+  type OpenMAICClassroomSession,
+} from "@/lib/classroom-api";
+import {
+  buildClassroomIntentDraft,
+  toOpenMAICPayload,
+  type ClassroomIntentDraft,
+} from "@/lib/classroom-intent";
 import { useUnifiedChat, type MessageRequestSnapshot } from "@/context/UnifiedChatContext";
 import type { StreamEvent } from "@/lib/unified-ws";
 import { extractBase64FromDataUrl, readFileAsDataUrl } from "@/lib/file-attachments";
@@ -68,6 +78,14 @@ const HistorySessionPicker = dynamic(() => import("@/components/chat/HistorySess
 const SaveToNotebookModal = dynamic(() => import("@/components/notebook/SaveToNotebookModal"), {
   ssr: false,
 });
+const OpenMAICClassroomCards = dynamic(
+  () => import("@/components/chat/home/OpenMAICClassroomCards"),
+  { ssr: false },
+);
+const ClassroomIntentDialog = dynamic(
+  () => import("@/components/chat/home/ClassroomIntentDialog"),
+  { ssr: false },
+);
 
 /* ------------------------------------------------------------------ */
 /*  Type & data definitions                                           */
@@ -235,6 +253,11 @@ export default function HomePage() {
   const [showAtPopup, setShowAtPopup] = useState(false);
   const [toolMenuOpen, setToolMenuOpen] = useState(false);
   const [refMenuOpen, setRefMenuOpen] = useState(false);
+  const [classrooms, setClassrooms] = useState<OpenMAICClassroomSession[]>([]);
+  const [creatingClassroomTopic, setCreatingClassroomTopic] = useState<string | null>(null);
+  const [classroomError, setClassroomError] = useState("");
+  const [classroomIntentDraft, setClassroomIntentDraft] = useState<ClassroomIntentDraft | null>(null);
+  const [classroomIntentOpen, setClassroomIntentOpen] = useState(false);
   const [selectedNotebookRecords, setSelectedNotebookRecords] = useState<SelectedRecord[]>([]);
   const [selectedHistorySessions, setSelectedHistorySessions] = useState<SelectedHistorySession[]>([]);
   const dragCounter = useRef(0);
@@ -362,6 +385,33 @@ export default function HomePage() {
       console.error("Failed to copy assistant message:", error);
     }
   }, []);
+  const mergeClassrooms = useCallback((items: OpenMAICClassroomSession[]) => {
+    setClassrooms((current) => {
+      const merged = new Map<string, OpenMAICClassroomSession>();
+      current.forEach((item) => merged.set(item.job_id, item));
+      items.forEach((item) => merged.set(item.job_id, item));
+      return Array.from(merged.values()).sort((a, b) => b.updated_at - a.updated_at);
+    });
+  }, []);
+  const refreshClassroomList = useCallback(async (sessionId: string) => {
+    const items = await listOpenMAICClassrooms(sessionId);
+    setClassrooms(items);
+    return items;
+  }, []);
+  const refreshClassroomJob = useCallback(
+    async (jobId: string) => {
+      try {
+        const updated = await getOpenMAICClassroom(jobId);
+        mergeClassrooms([updated]);
+      } catch (error) {
+        console.error("Failed to refresh classroom job:", error);
+        setClassroomError(
+          error instanceof Error ? error.message : "Failed to refresh classroom job.",
+        );
+      }
+    },
+    [mergeClassrooms],
+  );
   const replaySnapshot = useCallback(
     (
       snapshot?: MessageRequestSnapshot,
@@ -422,6 +472,43 @@ export default function HomePage() {
     },
     [cancelStreamingTurn, sendMessage, shouldAutoScrollRef, state.isStreaming],
   );
+  const handleGenerateClassroom = useCallback(
+    async (
+      snapshot?: MessageRequestSnapshot,
+      assistantMsg?: { content: string; events?: StreamEvent[] },
+    ) => {
+      if (!snapshot || !state.sessionId || creatingClassroomTopic) return;
+      setClassroomError("");
+      setClassroomIntentDraft(
+        buildClassroomIntentDraft({
+          sessionId: state.sessionId,
+          snapshot,
+          assistantMessage: assistantMsg?.content || "",
+          fallbackLanguage: state.language,
+        }),
+      );
+      setClassroomIntentOpen(true);
+    },
+    [creatingClassroomTopic, state.language, state.sessionId],
+  );
+  const handleSubmitClassroomIntent = useCallback(async () => {
+    if (!classroomIntentDraft) return;
+    setClassroomError("");
+    setCreatingClassroomTopic(classroomIntentDraft.topic);
+    try {
+      const created = await createOpenMAICClassroom(toOpenMAICPayload(classroomIntentDraft));
+      mergeClassrooms([created]);
+      setClassroomIntentOpen(false);
+      setClassroomIntentDraft(null);
+    } catch (error) {
+      console.error("Failed to create classroom:", error);
+      setClassroomError(
+        error instanceof Error ? error.message : "Failed to create interactive classroom.",
+      );
+    } finally {
+      setCreatingClassroomTopic(null);
+    }
+  }, [classroomIntentDraft, mergeClassrooms]);
 
   /* Load KBs */
   useEffect(() => {
@@ -458,6 +545,34 @@ export default function HomePage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!state.sessionId) {
+      setClassrooms([]);
+      return;
+    }
+    void refreshClassroomList(state.sessionId).catch((error) => {
+      console.error("Failed to load classroom sessions:", error);
+      setClassroomError(
+        error instanceof Error ? error.message : "Failed to load classroom sessions.",
+      );
+    });
+  }, [refreshClassroomList, state.sessionId]);
+
+  useEffect(() => {
+    const pendingJobs = classrooms
+      .filter((item) => item.status === "queued" || item.status === "running")
+      .map((item) => item.job_id);
+    if (!pendingJobs.length) return;
+
+    const timer = window.setInterval(() => {
+      pendingJobs.forEach((jobId) => {
+        void refreshClassroomJob(jobId);
+      });
+    }, 5000);
+
+    return () => window.clearInterval(timer);
+  }, [classrooms, refreshClassroomJob]);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -709,7 +824,7 @@ export default function HomePage() {
       });
       shouldAutoScrollRef.current = true;
     },
-    [researchConfig, sendMessage],
+    [researchConfig, sendMessage, shouldAutoScrollRef],
   );
 
   return (
@@ -758,6 +873,14 @@ export default function HomePage() {
               </div>
             </div>
 
+            <OpenMAICClassroomCards
+              classrooms={classrooms}
+              creatingTopic={creatingClassroomTopic}
+              error={classroomError}
+              onRefreshJob={(jobId) => {
+                void refreshClassroomJob(jobId);
+              }}
+            />
             <ChatMessageList
               messages={state.messages}
               isStreaming={state.isStreaming}
@@ -769,6 +892,8 @@ export default function HomePage() {
               onAnswerNow={handleAnswerNow}
               onCopyAssistantMessage={copyAssistantMessage}
               onRetryMessage={(snapshot) => replaySnapshot(snapshot)}
+              onGenerateClassroom={handleGenerateClassroom}
+              isGeneratingClassroom={Boolean(creatingClassroomTopic)}
               onConfirmOutline={handleConfirmOutline}
             />
             <div ref={messagesEndRef} className="h-px w-full shrink-0" />
@@ -890,6 +1015,20 @@ export default function HomePage() {
         open={showSaveModal}
         payload={chatSavePayload}
         onClose={() => setShowSaveModal(false)}
+      />
+      <ClassroomIntentDialog
+        open={classroomIntentOpen}
+        draft={classroomIntentDraft}
+        onClose={() => {
+          if (creatingClassroomTopic) return;
+          setClassroomIntentOpen(false);
+          setClassroomIntentDraft(null);
+        }}
+        onChange={(next) => setClassroomIntentDraft(next)}
+        onSubmit={() => {
+          void handleSubmitClassroomIntent();
+        }}
+        submitting={Boolean(creatingClassroomTopic)}
       />
     </div>
   );
