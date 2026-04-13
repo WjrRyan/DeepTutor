@@ -2,220 +2,282 @@
 
 <img src="assets/logo-ver2.png" alt="DeepTutor" width="140" style="border-radius: 15px;">
 
-# DeepTutor: Agent-Native Personalized Tutoring
+# DeepTutor x OpenMAIC
 
-<a href="https://trendshift.io/repositories/17099" target="_blank"><img src="https://trendshift.io/api/badge/repositories/17099" alt="HKUDS%2FDeepTutor | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+### 面向教学场景的对话式智能备课与互动课堂生成系统
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square)](LICENSE)
-[![GitHub release](https://img.shields.io/github/v/release/HKUDS/DeepTutor?style=flat-square&color=brightgreen)](https://github.com/HKUDS/DeepTutor/releases)
-[![arXiv](https://img.shields.io/badge/arXiv-Coming_Soon-b31b1b?style=flat-square&logo=arxiv&logoColor=white)](#)
-
-[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/eRsjPgMU4t)
-[![Feishu](https://img.shields.io/badge/Feishu-Group-00D4AA?style=flat-square&logo=feishu&logoColor=white)](./Communication.md)
-[![WeChat](https://img.shields.io/badge/WeChat-Group-07C160?style=flat-square&logo=wechat&logoColor=white)](https://github.com/HKUDS/DeepTutor/issues/78)
-
-[Features](#-key-features) · [Get Started](#-get-started) · [Explore](#-explore-deeptutor) · [TutorBot](#-tutorbot--persistent-autonomous-ai-tutors) · [CLI](#%EF%B8%8F-deeptutor-cli--agent-native-interface) · [Community](#-community--ecosystem)
-
-[🇨🇳 中文](assets/README/README_CN.md) · [🇯🇵 日本語](assets/README/README_JA.md) · [🇪🇸 Español](assets/README/README_ES.md) · [🇫🇷 Français](assets/README/README_FR.md) · [🇸🇦 العربية](assets/README/README_AR.md) · [🇷🇺 Русский](assets/README/README_RU.md) · [🇮🇳 हिन्दी](assets/README/README_HI.md) · [🇵🇹 Português](assets/README/README_PT.md)
 
 </div>
 
 ---
 
-### 📦 Releases
+## 项目简介
 
-> **[2026.4.11]** [v1.0.2](https://github.com/HKUDS/DeepTutor/releases/tag/v1.0.2) — Search consolidation simplification with SearXNG fallback, provider switch fix, explicit runtime config in test runner, and frontend resource leak fixes.
+这个项目基于 [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) 做了面向教学场景的二次开发，把 `DeepTutor` 的对话能力、知识库能力、学习记忆能力，与 `OpenMAIC` 的互动课堂生成能力整合到了一条自然的工作流里。
 
-> **[2026.4.10]** [v1.0.1](https://github.com/HKUDS/DeepTutor/releases/tag/v1.0.1) — New Visualize capability with Chart.js/SVG rendering pipeline, quiz duplicate prevention with generation history, o4-mini model support, and server logging improvements.
+目标不是再做一个独立的“课堂管理后台”，而是把老师最自然的工作入口放回到聊天本身：
 
-> **[2026.4.10]** [v1.0.0-beta.4](https://github.com/HKUDS/DeepTutor/releases/tag/v1.0.0-beta.4) — Embedding progress tracking with HTTP 429 rate limit retry, cross-platform start tour dependency management, and case-insensitive MIME validation fix.
+1. 老师先用 DeepTutor 讨论教学目标
+2. 系统基于对话上下文自动整理课堂意图
+3. 老师确认和修改课堂参数
+4. 一键调用 OpenMAIC 生成互动课堂
+5. 课堂结果、摘要、链接、薄弱点与下一步建议再回写到 DeepTutor
 
-> **[2026.4.8]** [v1.0.0-beta.3](https://github.com/HKUDS/DeepTutor/releases/tag/v1.0.0-beta.3) — Remove litellm dependency with native OpenAI/Anthropic SDK providers, Windows Math Animator compatibility, robust JSON parsing for LLM outputs, Guided Learning KaTeX & navigation fixes, and full i18n coverage for Chinses.
-
-> **[2026.4.7]** [v1.0.0-beta.2](https://github.com/HKUDS/DeepTutor/releases/tag/v1.0.0-beta.2) — Runtime cache invalidation for hot settings reload, MinerU nested output support, mimic WebSocket fix, Python 3.11+ minimum, and CI improvements.
-
-> **[2026.4.4]** [v1.0.0-beta.1](https://github.com/HKUDS/DeepTutor/releases/tag/v1.0.0-beta.1) — Agent-native architecture rewrite (～200k lines) with two-layer plugin model (Tools + Capabilities), CLI & SDK entry points, TutorBot multi-channel bot agent, Co-Writer, Guided Learning, and persistent memory.
-
-### 📰 News
-
-> **[2026.4.4]** Long time no see! ✨ DeepTutor v1.0.0 is finally here — an agent-native evolution featuring a ground-up architecture rewrite, TutorBot, and flexible mode switching under the Apache-2.0 license. A new chapter begins, and our story continues! 
-
-> **[2026.2.6]** 🚀 We've reached 10k stars in just 39 days! A huge thank you to our incredible community for the support! 
-
-> **[2026.1.1]** Happy New Year! Join our [Discord](https://discord.gg/eRsjPgMU4t), [WeChat](https://github.com/HKUDS/DeepTutor/issues/78), or [Discussions](https://github.com/HKUDS/DeepTutor/discussions) — let's shape the future of DeepTutor together!
-
-> **[2025.12.29]** DeepTutor is officially released!
-
-
-<details>
-<summary><b>Past releases</b></summary>
-
-> **[2026.1.23]** [v0.6.0](https://github.com/HKUDS/DeepTutor/releases/tag/v0.6.0) — Session persistence, incremental document upload, flexible RAG pipeline import, and full Chinese localization.
-
-> **[2026.1.18]** [v0.5.2](https://github.com/HKUDS/DeepTutor/releases/tag/v0.5.2) — Docling support for RAG-Anything, logging system optimization, and bug fixes.
-
-> **[2026.1.15]** [v0.5.0](https://github.com/HKUDS/DeepTutor/releases/tag/v0.5.0) — Unified service configuration, RAG pipeline selection per knowledge base, question generation overhaul, and sidebar customization.
-
-> **[2026.1.9]** [v0.4.0](https://github.com/HKUDS/DeepTutor/releases/tag/v0.4.0) — Multi-provider LLM & embedding support, new home page, RAG module decoupling, and environment variable refactor.
-
-> **[2026.1.5]** [v0.3.0](https://github.com/HKUDS/DeepTutor/releases/tag/v0.3.0) — Unified PromptManager architecture, GitHub Actions CI/CD, and pre-built Docker images on GHCR.
-
-> **[2026.1.2]** [v0.2.0](https://github.com/HKUDS/DeepTutor/releases/tag/v0.2.0) — Docker deployment, Next.js 16 & React 19 upgrade, WebSocket security hardening, and critical vulnerability fixes.
-
-</details>
-
-## ✨ Key Features
-
-- **Unified Chat Workspace** — Five modes, one thread. Chat, Deep Solve, Quiz Generation, Deep Research, and Math Animator share the same context — start a conversation, escalate to multi-agent problem solving, generate quizzes, then deep-dive into research, all without losing a single message.
-- **Conversational Classroom Builder (DeepTutor x OpenMAIC)** — Turn a tutoring conversation into an interactive classroom. DeepTutor packages the latest chat context, selected knowledge bases, and learner intent into an editable classroom brief, then sends it to OpenMAIC for classroom generation.
-- **Personal TutorBots** — Not chatbots — autonomous tutors. Each TutorBot lives in its own workspace with its own memory, personality, and skill set. They set reminders, learn new abilities, and evolve as you grow. Powered by [nanobot](https://github.com/HKUDS/nanobot).
-- **AI Co-Writer** — A Markdown editor where AI is a first-class collaborator. Select text, rewrite, expand, or summarize — drawing from your knowledge base and the web. Every piece feeds back into your learning ecosystem.
-- **Guided Learning** — Turn your materials into structured, visual learning journeys. DeepTutor designs multi-step plans, generates interactive pages for each knowledge point, and lets you discuss alongside each step.
-- **Knowledge Hub** — Upload PDFs, Markdown, and text files to build RAG-ready knowledge bases. Organize insights across sessions in color-coded notebooks. Your documents don't just sit there — they actively power every conversation.
-- **Persistent Memory** — DeepTutor builds a living profile of you: what you've studied, how you learn, and where you're heading. Shared across all features and TutorBots, it gets sharper with every interaction.
-- **Agent-Native CLI** — Every capability, knowledge base, session, and TutorBot is one command away. Rich terminal output for humans, structured JSON for AI agents and pipelines. Hand DeepTutor a [`SKILL.md`](SKILL.md) and your agents can operate it autonomously.
+换句话说，这一版把 “聊天式备课” 和 “互动课堂生成” 真正连成了闭环。
 
 ---
 
-## 🧩 DeepTutor x OpenMAIC
+## 我的创新点
 
-DeepTutor now supports an end-to-end lesson creation loop:
+这部分是这次改造最核心的价值。
 
-1. **Discuss the teaching goal in chat**  
-   Example: “I need a 20-minute lesson on vector dot product for high school students.”
-2. **Review the generated classroom intent**  
-   DeepTutor opens a confirmation dialog with `topic`, `goal`, `learner level`, `duration`, `teaching style`, and `preferred scenes`.
-3. **Generate the interactive classroom in OpenMAIC**  
-   After confirmation, DeepTutor creates an OpenMAIC job and shows progress directly inside the chat workspace.
-4. **Save the result back into DeepTutor**  
-   Completed classroom summaries, links, weak concepts, and next-step recommendations are written back to the session and notebook flow.
+### 1. 对话式建课，而不是表单式建课
 
-### Why this integration matters
+传统课堂生成工具通常要求用户先填一堆字段，再点击生成。  
+这一版改成了：
 
-- **Chat-first workflow** — Teachers do not need to leave the tutoring conversation to prepare a classroom.
-- **Grounded generation** — The classroom request can inherit the current conversation, learner framing, and knowledge-base context.
-- **Human confirmation before generation** — DeepTutor suggests a classroom plan, but the teacher can edit it before sending.
-- **Persistent teaching artifacts** — Completed classroom outputs stay attached to the DeepTutor learning workspace.
+- 先聊天
+- 再从聊天里抽取课堂意图
+- 最后做一次轻量确认
 
-### Screenshots
+这样老师的输入成本更低，也更符合真实备课习惯。
 
-#### Chat workspace with synced classroom card
+### 2. 新增“课堂意图确认层”
+
+我没有让系统在用户每次聊天后都直接生成课堂，而是在 `DeepTutor -> OpenMAIC` 中间加了一层 **Classroom Intent Dialog**：
+
+- 自动预填 `topic`
+- 自动预填 `goal`
+- 自动带入 `language`
+- 自动带入 `knowledge base context`
+- 自动建议 `learner level / duration / teaching style / scenes`
+
+这层设计的意义是：
+
+- 保留 AI 自动整理上下文的效率
+- 保留老师最终确认和修改的控制权
+- 避免“自动生成过头”的误触发
+
+### 3. Chat-native，而不是新开一套后台
+
+这次改造最大的产品策略之一是：
+
+> 不新做一个老师后台，不做一个新入口，而是把 OpenMAIC 的课堂生成变成 DeepTutor 聊天流的一部分。
+
+所以课堂状态被直接嵌回聊天区：
+
+- 生成中
+- 已完成
+- 已同步
+- 可打开课堂链接
+- 可查看课堂摘要
+- 可查看薄弱概念
+- 可查看建议下一步
+
+这让整个系统显得更像一个“持续协作的 AI 教学助手”，而不是多个工具的拼接。
+
+### 4. 课堂结果反向沉淀到学习系统
+
+OpenMAIC 不再只是一个“生成了就结束”的外部服务。  
+在这一版里，课堂生成结果会继续写回 DeepTutor：
+
+- 写回当前 session
+- 写入 Notebook
+- 作为后续教学追问的上下文
+
+这意味着课堂生成结果不仅能被打开查看，还能继续参与后续教学流程，比如：
+
+- 基于课堂结果继续出题
+- 根据薄弱点安排下一课
+- 继续生成作业或复习计划
+
+### 5. 尽量少改动架构，却把能力串起来
+
+这次实现没有推翻 DeepTutor 原有架构，而是走了“低侵入整合”路线：
+
+- 复用现有聊天工作区
+- 新增最小课堂 API 与 service 层
+- 复用 SQLite session / notebook / memory 体系
+- 复用现有前端消息流
+- 在聊天响应下追加 `Build classroom` 动作
+
+所以这次改造的一个重要工程创新点是：
+
+> 用最小的系统侵入，做出最明显的产品形态变化。
+
+---
+
+## 主要改动点
+
+### 后端
+
+新增或强化了以下能力：
+
+- 新增 `classrooms` API 路由
+- 新增 OpenMAIC 适配服务层
+- 新增课堂任务创建 / 查询 / 结果回写逻辑
+- 扩展 SQLite 持久化，支持 `classroom_sessions`
+- 课堂结果可同步回 Notebook 与会话消息
+
+### 前端
+
+前端主改动集中在聊天工作区：
+
+- 为助手消息增加 `Build classroom` 动作
+- 新增课堂意图确认对话框
+- 新增课堂状态卡片组件
+- 增加课堂任务轮询刷新逻辑
+- 支持将当前聊天、知识库和讲解内容整理成建课请求
+
+### 文档
+
+README 被重写为更适合这个分支/项目形态的中文说明，重点突出：
+
+- 项目价值
+- 产品创新
+- 核心改动
+- 运行方法
+- OpenMAIC 配置方式
+- 演示截图
+
+---
+
+## 功能截图
+
+### 1. 聊天工作区中的课堂卡片
 
 ![DeepTutor OpenMAIC workspace](assets/README/screenshots/chat-workspace.png)
 
-#### Classroom intent confirmation before generation
+你可以看到课堂结果已经不再是“跳出去的外部链接”，而是成为聊天流的一部分。
+
+### 2. 课堂意图确认对话框
 
 ![DeepTutor OpenMAIC intent dialog](assets/README/screenshots/classroom-intent-dialog.png)
 
-### Integration architecture
-
-The OpenMAIC path is intentionally thin and composable:
-
-- **Frontend orchestration** lives in the existing chat workspace.
-- **Intent drafting** converts a `MessageRequestSnapshot` plus the latest assistant response into an editable classroom payload.
-- **Backend classroom service** persists classroom jobs, calls OpenMAIC, polls status, and syncs results back into notebook/chat storage.
-- **Result cards** show queued, running, ready, failed, and synced states directly in the conversation thread.
-
-### Classroom generation flow
-
-| Step | DeepTutor responsibility | OpenMAIC responsibility |
-|:--|:--|:--|
-| 1. Lesson request | Capture teacher intent from chat | — |
-| 2. Draft review | Build editable classroom brief | — |
-| 3. Job creation | Submit classroom payload | Create classroom generation job |
-| 4. Polling | Track job state in chat UI | Update generation progress |
-| 5. Result sync | Save summary, artifacts, follow-up context | Return classroom result + classroom URL |
-
-### What gets sent to OpenMAIC
-
-DeepTutor prepares a compact classroom brief with:
-
-- `topic`
-- `goal`
-- `language`
-- `duration_minutes`
-- `learner_level`
-- `teaching_style`
-- `preferred_output_scenes`
-- `assistant_message`
-- `knowledge-base context`
-- learner memory summary when available
-
-### Current MVP behavior
-
-The current integrated MVP focuses on the teacher-facing core loop:
-
-- Start from a normal chat answer
-- Click **Build classroom**
-- Edit the classroom intent
-- Create and monitor the OpenMAIC classroom job
-- Open the classroom link when ready
-- Sync classroom results back into DeepTutor notebooks and chat history
-
-Planned next steps include automated follow-up actions such as homework generation, next-lesson planning, and richer teacher workflow automation.
+这个确认层是这次产品体验上的关键改动之一：  
+AI 负责预填和整理，老师负责确认和微调。
 
 ---
 
-## 🚀 Get Started
+## 核心使用流程
 
-### Option A — Setup Tour (Recommended)
+### 标准流程
 
-A **single interactive script** that walks you through everything: dependency installation, environment configuration, live connection testing, and launch. No manual `.env` editing needed.
+1. 老师在 DeepTutor 中输入教学需求
+2. DeepTutor 生成讲解 / 备课建议
+3. 点击 **Build classroom**
+4. 系统弹出课堂意图确认框
+5. 修改并确认：
+   - Topic
+   - Teaching Goal
+   - Learner Level
+   - Duration
+   - Teaching Style
+   - Preferred Scenes
+6. DeepTutor 调用 OpenMAIC 创建课堂
+7. 前端轮询任务状态并展示课堂卡片
+8. 课堂完成后结果回写到 DeepTutor
+
+### 推荐演示 Prompt
+
+```text
+I need to teach vector dot product to high school students tomorrow.
+Help me prepare a 20-minute interactive lesson with clear visuals and a quick quiz.
+```
+
+---
+
+## 系统结构
+
+### 高层结构
+
+```text
+Teacher Chat
+   ↓
+DeepTutor Workspace
+   ↓
+Classroom Intent Draft
+   ↓
+OpenMAIC Job Creation
+   ↓
+Job Polling + Classroom Cards
+   ↓
+Notebook / Chat / Memory Sync
+```
+
+### 责任划分
+
+#### DeepTutor 负责
+
+- 聊天与教学意图理解
+- 课堂意图整理与确认
+- 课堂任务状态管理
+- 会话与 notebook 持久化
+- 后续追问上下文承接
+
+#### OpenMAIC 负责
+
+- 互动课堂生成
+- 课堂内容产物输出
+- 课堂链接与生成结果返回
+
+---
+
+## 快速开始
+
+### 1. 克隆仓库
 
 ```bash
 git clone https://github.com/HKUDS/DeepTutor.git
 cd DeepTutor
-
-# Create a Python environment
-conda create -n deeptutor python=3.11 && conda activate deeptutor
-# Or: python -m venv .venv && source .venv/bin/activate
-
-# Launch the guided tour
-python scripts/start_tour.py
 ```
 
-The tour asks how you'd like to use DeepTutor:
-
-- **Web mode** (recommended) — Picks a dependency profile, installs everything (pip + npm), then spins up a temporary server and opens the **Settings** page in your browser. A four-step guided tour walks you through LLM, Embedding, and Search provider setup with live connection testing. Once complete, DeepTutor restarts automatically with your configuration.
-- **CLI mode** — A fully interactive terminal flow: choose a dependency profile, install dependencies, configure providers, verify connections, and apply — all without leaving the shell.
-
-Either way, you end up with a running DeepTutor at [http://localhost:3782](http://localhost:3782).
-
-### Option B — Manual Local Install
-
-If you prefer full control, install and configure everything yourself.
-
-**1. Install dependencies**
+### 2. 创建 Python 环境
 
 ```bash
-git clone https://github.com/HKUDS/DeepTutor.git
-cd DeepTutor
-
-conda create -n deeptutor python=3.11 && conda activate deeptutor
-pip install -e ".[server]"
-
-# Frontend
-cd web && npm install && cd ..
+conda create -n deeptutor python=3.11
+conda activate deeptutor
 ```
 
-**2. Configure environment**
+或者：
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. 安装依赖
+
+```bash
+pip install -r requirements/server.txt
+pip install -e .
+
+cd web
+npm install
+cd ..
+```
+
+### 4. 配置环境变量
+
+复制模板：
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` and fill in at least the required fields:
+最少需要配置：
 
 ```dotenv
-# LLM (Required)
+# LLM
 LLM_BINDING=openai
 LLM_MODEL=gpt-4o-mini
 LLM_API_KEY=sk-xxx
 LLM_HOST=https://api.openai.com/v1
 
-# Embedding (Required for Knowledge Base)
+# Embedding（知识库需要）
 EMBEDDING_BINDING=openai
 EMBEDDING_MODEL=text-embedding-3-large
 EMBEDDING_API_KEY=sk-xxx
@@ -223,562 +285,109 @@ EMBEDDING_HOST=https://api.openai.com/v1
 EMBEDDING_DIMENSION=3072
 ```
 
-If you want to enable the OpenMAIC classroom generation flow, also set:
+如果你要启用 OpenMAIC 集成，还需要：
 
 ```dotenv
-# OpenMAIC Integration (Optional)
 OPENMAIC_BASE_URL=http://localhost:3000
 OPENMAIC_API_KEY=
 OPENMAIC_GENERATE_PATH=/api/generate-classroom
 OPENMAIC_JOB_PATH_TEMPLATE=/api/generate-classroom/{job_id}
 ```
 
-`OPENMAIC_BASE_URL` is the only required OpenMAIC field. The others can keep their defaults unless your OpenMAIC deployment exposes a different API shape.
+其中：
 
-<details>
-<summary><b>Supported LLM Providers</b></summary>
+- `OPENMAIC_BASE_URL` 是必须的
+- `OPENMAIC_API_KEY` 视你的 OpenMAIC 服务是否需要鉴权而定
+- 其余路径参数通常可以保持默认
 
-| Provider | Binding | Default Base URL |
-|:--|:--|:--|
-| AiHubMix | `aihubmix` | `https://aihubmix.com/v1` |
-| Anthropic | `anthropic` | `https://api.anthropic.com/v1` |
-| Azure OpenAI | `azure_openai` | — |
-| BytePlus | `byteplus` | `https://ark.ap-southeast.bytepluses.com/api/v3` |
-| BytePlus Coding Plan | `byteplus_coding_plan` | `https://ark.ap-southeast.bytepluses.com/api/coding/v3` |
-| Custom (OpenAI-compat) | `custom` | — |
-| DashScope (Qwen) | `dashscope` | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
-| DeepSeek | `deepseek` | `https://api.deepseek.com` |
-| Gemini | `gemini` | `https://generativelanguage.googleapis.com/v1beta/openai/` |
-| GitHub Copilot | `github_copilot` | `https://api.githubcopilot.com` |
-| Groq | `groq` | `https://api.groq.com/openai/v1` |
-| MiniMax | `minimax` | `https://api.minimax.io/v1` |
-| Mistral | `mistral` | `https://api.mistral.ai/v1` |
-| Moonshot (Kimi) | `moonshot` | `https://api.moonshot.ai/v1` |
-| Ollama | `ollama` | `http://localhost:11434/v1` |
-| OpenAI | `openai` | `https://api.openai.com/v1` |
-| OpenAI Codex | `openai_codex` | `https://chatgpt.com/backend-api` |
-| OpenRouter | `openrouter` | `https://openrouter.ai/api/v1` |
-| OpenVINO Model Server | `ovms` | `http://localhost:8000/v3` |
-| Qianfan (Ernie) | `qianfan` | `https://qianfan.baidubce.com/v2` |
-| SiliconFlow | `siliconflow` | `https://api.siliconflow.cn/v1` |
-| Step Fun | `stepfun` | `https://api.stepfun.com/v1` |
-| vLLM | `vllm` | `http://localhost:8000/v1` |
-| VolcEngine | `volcengine` | `https://ark.cn-beijing.volces.com/api/v3` |
-| VolcEngine Coding Plan | `volcengine_coding_plan` | `https://ark.cn-beijing.volces.com/api/coding/v3` |
-| Xiaomi MIMO | `xiaomi_mimo` | `https://api.xiaomimimo.com/v1` |
-| Zhipu AI (GLM) | `zhipu` | `https://open.bigmodel.cn/api/paas/v4` |
+### 5. 启动服务
 
-</details>
-
-<details>
-<summary><b>Supported Embedding Providers</b></summary>
-
-Embedding uses the same provider list as LLM. Common choices:
-
-| Provider | Binding | Model Example |
-|:--|:--|:--|
-| OpenAI | `openai` | `text-embedding-3-large` |
-| DashScope | `dashscope` | `text-embedding-v3` |
-| Ollama | `ollama` | `nomic-embed-text` |
-| SiliconFlow | `siliconflow` | `BAAI/bge-m3` |
-| vLLM | `vllm` | Any embedding model |
-| Any OpenAI-compatible | `custom` | — |
-
-</details>
-
-<details>
-<summary><b>Supported Web Search Providers</b></summary>
-
-| Provider | Env Key | Notes |
-|:--|:--|:--|
-| Brave | `BRAVE_API_KEY` | Recommended, free tier available |
-| Tavily | `TAVILY_API_KEY` | |
-| Jina | `JINA_API_KEY` | |
-| SearXNG | — | Self-hosted, no API key needed |
-| DuckDuckGo | — | No API key needed |
-| Perplexity | `PERPLEXITY_API_KEY` | Requires API key |
-
-</details>
-
-**3. Start services**
+后端：
 
 ```bash
-# Backend (FastAPI)
 python -m deeptutor.api.run_server
-
-# Frontend (Next.js) — in a separate terminal
-cd web && npm run dev -- -p 3782
 ```
 
-If OpenMAIC is running separately, make sure it is reachable from the DeepTutor backend using the `OPENMAIC_BASE_URL` above.
+前端：
 
-### Option C — DeepTutor x OpenMAIC Demo Flow
+```bash
+cd web
+npm run dev -- -p 3782
+```
 
-Once the services are running:
-
-1. Open `http://localhost:3782`
-2. Start a normal chat request for a lesson or teaching plan
-3. Wait for the assistant response
-4. Click **Build classroom**
-5. Review the classroom intent dialog
-6. Confirm generation
-7. Watch the classroom card appear in the chat workspace
-8. Open the generated classroom once it is ready
-
-Recommended first prompt:
+启动后访问：
 
 ```text
-I need to teach vector dot product to high school students tomorrow.
-Help me prepare a 20-minute interactive lesson with clear visuals and a quick quiz.
-```
-
-| Service | Default Port |
-|:---:|:---:|
-| Backend | `8001` |
-| Frontend | `3782` |
-
-Open [http://localhost:3782](http://localhost:3782) and you're ready to go.
-
-### Option C — Docker Deployment
-
-Docker wraps the backend and frontend into a single container — no local Python or Node.js required. Two options depending on your preference:
-
-**1. Configure environment variables** (required for both options)
-
-```bash
-git clone https://github.com/HKUDS/DeepTutor.git
-cd DeepTutor
-cp .env.example .env
-```
-
-Edit `.env` and fill in at least the required fields (same as [Option B](#option-b--manual-local-install) above).
-
-**2a. Pull official image (recommended)**
-
-Official images are published to [GitHub Container Registry](https://github.com/HKUDS/DeepTutor/pkgs/container/deeptutor) on every release, built for `linux/amd64` and `linux/arm64`.
-
-```bash
-docker compose -f docker-compose.ghcr.yml up -d
-```
-
-To pin a specific version, edit the image tag in `docker-compose.ghcr.yml`:
-
-```yaml
-image: ghcr.io/hkuds/deeptutor:1.0.0  # or :latest
-```
-
-**2b. Build from source**
-
-```bash
-docker compose up -d
-```
-
-This builds the image locally from `Dockerfile` and starts the container.
-
-**3. Verify & manage**
-
-Open [http://localhost:3782](http://localhost:3782) once the container is healthy.
-
-```bash
-docker compose logs -f   # tail logs
-docker compose down       # stop and remove container
-```
-
-<details>
-<summary><b>Cloud / remote server deployment</b></summary>
-
-When deploying to a remote server, the browser needs to know the public URL of the backend API. Add one more variable to your `.env`:
-
-```dotenv
-# Set to the public URL where the backend is reachable
-NEXT_PUBLIC_API_BASE_EXTERNAL=https://your-server.com:8001
-```
-
-The frontend startup script applies this value at runtime — no rebuild needed.
-
-</details>
-
-<details>
-<summary><b>Development mode (hot-reload)</b></summary>
-
-Layer the dev override to mount source code and enable hot-reload for both services:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up
-```
-
-Changes to `deeptutor/`, `deeptutor_cli/`, `scripts/`, and `web/` are reflected immediately.
-
-</details>
-
-<details>
-<summary><b>Custom ports</b></summary>
-
-Override the default ports in `.env`:
-
-```dotenv
-BACKEND_PORT=9001
-FRONTEND_PORT=4000
-```
-
-Then restart:
-
-```bash
-docker compose up -d     # or docker compose -f docker-compose.ghcr.yml up -d
-```
-
-</details>
-
-<details>
-<summary><b>Data persistence</b></summary>
-
-User data and knowledge bases are persisted via Docker volumes mapped to local directories:
-
-| Container path | Host path | Content |
-|:---|:---|:---|
-| `/app/data/user` | `./data/user` | Settings, memory, workspace, sessions, logs |
-| `/app/data/knowledge_bases` | `./data/knowledge_bases` | Uploaded documents & vector indices |
-
-These directories survive `docker compose down` and are reused on the next `docker compose up`.
-
-</details>
-
-<details>
-<summary><b>Environment variables reference</b></summary>
-
-| Variable | Required | Description |
-|:---|:---:|:---|
-| `LLM_BINDING` | **Yes** | LLM provider (`openai`, `anthropic`, etc.) |
-| `LLM_MODEL` | **Yes** | Model name (e.g. `gpt-4o`) |
-| `LLM_API_KEY` | **Yes** | Your LLM API key |
-| `LLM_HOST` | **Yes** | API endpoint URL |
-| `EMBEDDING_BINDING` | **Yes** | Embedding provider |
-| `EMBEDDING_MODEL` | **Yes** | Embedding model name |
-| `EMBEDDING_API_KEY` | **Yes** | Embedding API key |
-| `EMBEDDING_HOST` | **Yes** | Embedding endpoint |
-| `EMBEDDING_DIMENSION` | **Yes** | Vector dimension |
-| `SEARCH_PROVIDER` | No | Search provider (`tavily`, `jina`, `serper`, `perplexity`, etc.) |
-| `SEARCH_API_KEY` | No | Search API key |
-| `BACKEND_PORT` | No | Backend port (default `8001`) |
-| `FRONTEND_PORT` | No | Frontend port (default `3782`) |
-| `NEXT_PUBLIC_API_BASE_EXTERNAL` | No | Public backend URL for cloud deployment |
-| `DISABLE_SSL_VERIFY` | No | Disable SSL verification (default `false`) |
-
-</details>
-
-### Option D — CLI Only
-
-If you just want the CLI without the web frontend:
-
-```bash
-pip install -e ".[cli]"
-deeptutor chat                                   # Interactive REPL
-deeptutor run chat "Explain Fourier transform"   # One-shot capability
-deeptutor run deep_solve "Solve x^2 = 4"         # Multi-agent problem solving
-deeptutor kb create my-kb --doc textbook.pdf     # Build a knowledge base
-```
-
-> See [DeepTutor CLI](#%EF%B8%8F-deeptutor-cli--agent-native-interface) for the full feature guide and command reference.
-
----
-
-## 📖 Explore DeepTutor
-
-<div align="center">
-<img src="assets/figs/deeptutor-architecture.png" alt="DeepTutor Architecture" width="800">
-</div>
-
-### 💬 Chat — Unified Intelligent Workspace
-
-<div align="center">
-<img src="assets/figs/dt-chat.png" alt="Chat Workspace" width="800">
-</div>
-
-Five distinct modes coexist in a single workspace, bound by a **unified context management system**. Conversation history, knowledge bases, and references persist across modes — switch between them freely within the same topic, whenever the moment calls for it.
-
-| Mode | What It Does |
-|:---|:---|
-| **Chat** | Fluid, tool-augmented conversation. Choose from RAG retrieval, web search, code execution, deep reasoning, brainstorming, and paper search — mix and match as needed. |
-| **Deep Solve** | Multi-agent problem solving: plan, investigate, solve, and verify — with precise source citations at every step. |
-| **Quiz Generation** | Generate assessments grounded in your knowledge base, with built-in validation. |
-| **Deep Research** | Decompose a topic into subtopics, dispatch parallel research agents across RAG, web, and academic papers, and produce a fully cited report. |
-| **Math Animator** | Turn mathematical concepts into visual animations and storyboards powered by Manim. |
-
-Tools are **decoupled from workflows** — in every mode, you decide which tools to enable, how many to use, or whether to use any at all. The workflow orchestrates the reasoning; the tools are yours to compose.
-
-> Start with a quick chat question, escalate to Deep Solve when it gets hard, generate quiz questions to test yourself, then launch a Deep Research to go deeper — all in one continuous thread.
-
-### ✍️ Co-Writer — AI Inside Your Editor
-
-<div align="center">
-<img src="assets/figs/dt-cowriter.png" alt="Co-Writer" width="800">
-</div>
-
-Co-Writer brings the intelligence of Chat directly into a writing surface. It is a full-featured Markdown editor where AI is a first-class collaborator — not a sidebar, not an afterthought.
-
-Select any text and choose **Rewrite**, **Expand**, or **Shorten** — optionally drawing context from your knowledge base or the web. The editing flow is non-destructive with full undo/redo, and every piece you write can be saved straight to your notebooks, feeding back into your learning ecosystem.
-
-### 🎓 Guided Learning — Visual, Step-by-Step Mastery
-
-<div align="center">
-<img src="assets/figs/dt-guide.png" alt="Guided Learning" width="800">
-</div>
-
-Guided Learning turns your personal materials into structured, multi-step learning journeys. Provide a topic, optionally link notebook records, and DeepTutor will:
-
-1. **Design a learning plan** — Identify 3–5 progressive knowledge points from your materials.
-2. **Generate interactive pages** — Each point becomes a rich visual HTML page with explanations, diagrams, and examples.
-3. **Enable contextual Q&A** — Chat alongside each step for deeper exploration.
-4. **Summarize your progress** — Upon completion, receive a learning summary of everything you've covered.
-
-Sessions are persistent — pause, resume, or revisit any step at any time.
-
-### 📚 Knowledge Management — Your Learning Infrastructure
-
-<div align="center">
-<img src="assets/figs/dt-knowledge.png" alt="Knowledge Management" width="800">
-</div>
-
-Knowledge is where you build and manage the document collections that power everything else in DeepTutor.
-
-- **Knowledge Bases** — Upload PDF, TXT, or Markdown files to create searchable, RAG-ready collections. Add documents incrementally as your library grows.
-- **Notebooks** — Organize learning records across sessions. Save insights from Chat, Guided Learning, Co-Writer, or Deep Research into categorized, color-coded notebooks.
-
-Your knowledge base is not passive storage — it actively participates in every conversation, every research session, and every learning path you create.
-
-### 🧠 Memory — DeepTutor Learns As You Learn
-
-<div align="center">
-<img src="assets/figs/dt-memory.png" alt="Memory" width="800">
-</div>
-
-DeepTutor maintains a persistent, evolving understanding of you through two complementary dimensions:
-
-- **Summary** — A running digest of your learning progress: what you've studied, which topics you've explored, and how your understanding has developed.
-- **Profile** — Your learner identity: preferences, knowledge level, goals, and communication style — automatically refined through every interaction.
-
-Memory is shared across all features and all your TutorBots. The more you use DeepTutor, the more personalized and effective it becomes.
-
----
-
-### 🦞 TutorBot — Persistent, Autonomous AI Tutors
-
-<div align="center">
-<img src="assets/figs/tutorbot-architecture.png" alt="TutorBot Architecture" width="800">
-</div>
-
-TutorBot is not a chatbot — it is a **persistent, multi-instance agent** built on [nanobot](https://github.com/HKUDS/nanobot). Each TutorBot runs its own agent loop with independent workspace, memory, and personality. Create a Socratic math tutor, a patient writing coach, and a rigorous research advisor — all running simultaneously, each evolving with you.
-
-<div align="center">
-<img src="assets/figs/tb.png" alt="TutorBot" width="800">
-</div>
-
-- **Soul Templates** — Define your tutor's personality, tone, and teaching philosophy through editable Soul files. Choose from built-in archetypes (Socratic, encouraging, rigorous) or craft your own — the soul shapes every response.
-- **Independent Workspace** — Each bot has its own directory with separate memory, sessions, skills, and configuration — fully isolated yet able to access DeepTutor's shared knowledge layer.
-- **Proactive Heartbeat** — Bots don't just respond — they initiate. The built-in Heartbeat system enables recurring study check-ins, review reminders, and scheduled tasks. Your tutor shows up even when you don't.
-- **Full Tool Access** — Every bot reaches into DeepTutor's complete toolkit: RAG retrieval, code execution, web search, academic paper search, deep reasoning, and brainstorming.
-- **Skill Learning** — Teach your bot new abilities by adding skill files to its workspace. As your needs evolve, so does your tutor's capability.
-- **Multi-Channel Presence** — Connect bots to Telegram, Discord, Slack, Feishu, WeChat Work, DingTalk, Email, and more. Your tutor meets you wherever you are.
-- **Team & Sub-Agents** — Spawn background sub-agents or orchestrate multi-agent teams within a single bot for complex, long-running tasks.
-
-```bash
-deeptutor bot create math-tutor --persona "Socratic math teacher who uses probing questions"
-deeptutor bot create writing-coach --persona "Patient, detail-oriented writing mentor"
-deeptutor bot list                  # See all your active tutors
+http://localhost:3782
 ```
 
 ---
 
-### ⌨️ DeepTutor CLI — Agent-Native Interface
+## OpenMAIC 集成说明
 
-<div align="center">
-<img src="assets/figs/cli-architecture.png" alt="DeepTutor CLI Architecture" width="800">
-</div>
+### 当前 MVP 已支持
 
-DeepTutor is fully CLI-native. Every capability, knowledge base, session, memory, and TutorBot is one command away — no browser required. The CLI serves both humans (with rich terminal rendering) and AI agents (with structured JSON output).
+- 聊天触发建课
+- 课堂意图确认
+- OpenMAIC job 创建
+- 课堂状态卡片展示
+- 课堂完成后结果回写
+- Notebook 同步
 
-Hand the [`SKILL.md`](SKILL.md) at the project root to any tool-using agent ([nanobot](https://github.com/HKUDS/nanobot), or any LLM with tool access), and it can configure and operate DeepTutor autonomously.
+### 当前版本暂未重点解决
 
-**One-shot execution** — Run any capability directly from the terminal:
-
-```bash
-deeptutor run chat "Explain the Fourier transform" -t rag --kb textbook
-deeptutor run deep_solve "Prove that √2 is irrational" -t reason
-deeptutor run deep_question "Linear algebra" --config num_questions=5
-deeptutor run deep_research "Attention mechanisms in transformers"
-```
-
-**Interactive REPL** — A persistent chat session with live mode switching:
-
-```bash
-deeptutor chat --capability deep_solve --kb my-kb
-# Inside the REPL: /cap, /tool, /kb, /history, /notebook, /config to switch on the fly
-```
-
-**Knowledge base lifecycle** — Build, query, and manage RAG-ready collections entirely from the terminal:
-
-```bash
-deeptutor kb create my-kb --doc textbook.pdf       # Create from document
-deeptutor kb add my-kb --docs-dir ./papers/         # Add a folder of papers
-deeptutor kb search my-kb "gradient descent"        # Search directly
-deeptutor kb set-default my-kb                      # Set as default for all commands
-```
-
-**Dual output mode** — Rich rendering for humans, structured JSON for pipelines:
-
-```bash
-deeptutor run chat "Summarize chapter 3" -f rich    # Colored, formatted output
-deeptutor run chat "Summarize chapter 3" -f json    # Line-delimited JSON events
-```
-
-**Session continuity** — Resume any conversation right where you left off:
-
-```bash
-deeptutor session list                              # List all sessions
-deeptutor session open <id>                         # Resume in REPL
-```
-
-<details>
-<summary><b>Full CLI command reference</b></summary>
-
-**Top-level**
-
-| Command | Description |
-|:---|:---|
-| `deeptutor run <capability> <message>` | Run any capability in a single turn (`chat`, `deep_solve`, `deep_question`, `deep_research`, `math_animator`) |
-| `deeptutor chat` | Interactive REPL with optional `--capability`, `--tool`, `--kb`, `--language` |
-| `deeptutor serve` | Start the DeepTutor API server |
-
-**`deeptutor bot`**
-
-| Command | Description |
-|:---|:---|
-| `deeptutor bot list` | List all TutorBot instances |
-| `deeptutor bot create <id>` | Create and start a new bot (`--name`, `--persona`, `--model`) |
-| `deeptutor bot start <id>` | Start a bot |
-| `deeptutor bot stop <id>` | Stop a bot |
-
-**`deeptutor kb`**
-
-| Command | Description |
-|:---|:---|
-| `deeptutor kb list` | List all knowledge bases |
-| `deeptutor kb info <name>` | Show knowledge base details |
-| `deeptutor kb create <name>` | Create from documents (`--doc`, `--docs-dir`) |
-| `deeptutor kb add <name>` | Add documents incrementally |
-| `deeptutor kb search <name> <query>` | Search a knowledge base |
-| `deeptutor kb set-default <name>` | Set as default KB |
-| `deeptutor kb delete <name>` | Delete a knowledge base (`--force`) |
-
-**`deeptutor memory`**
-
-| Command | Description |
-|:---|:---|
-| `deeptutor memory show [file]` | View memory (`summary`, `profile`, or `all`) |
-| `deeptutor memory clear [file]` | Clear memory (`--force`) |
-
-**`deeptutor session`**
-
-| Command | Description |
-|:---|:---|
-| `deeptutor session list` | List sessions (`--limit`) |
-| `deeptutor session show <id>` | View session messages |
-| `deeptutor session open <id>` | Resume session in REPL |
-| `deeptutor session rename <id>` | Rename a session (`--title`) |
-| `deeptutor session delete <id>` | Delete a session |
-
-**`deeptutor notebook`**
-
-| Command | Description |
-|:---|:---|
-| `deeptutor notebook list` | List notebooks |
-| `deeptutor notebook create <name>` | Create a notebook (`--description`) |
-| `deeptutor notebook show <id>` | View notebook records |
-| `deeptutor notebook add-md <id> <path>` | Import markdown as record |
-| `deeptutor notebook replace-md <id> <rec> <path>` | Replace a markdown record |
-| `deeptutor notebook remove-record <id> <rec>` | Remove a record |
-
-**`deeptutor config` / `plugin` / `provider`**
-
-| Command | Description |
-|:---|:---|
-| `deeptutor config show` | Print current configuration summary |
-| `deeptutor plugin list` | List registered tools and capabilities |
-| `deeptutor plugin info <name>` | Show tool or capability details |
-| `deeptutor provider login <provider>` | Provider auth (`openai-codex` OAuth login; `github-copilot` validates an existing Copilot auth session) |
-
-</details>
-
-## 🗺️ Roadmap
-
-| Status | Milestone |
-|:---:|:---|
-| 🔜 | **Authentication & Login** — Optional login page for public deployments with multi-user support |
-| 🔜 | **Themes & Appearance** — Diverse theme options and customizable UI appearance |
-| 🔜 | **LightRAG Integration** — Integrate [LightRAG](https://github.com/HKUDS/LightRAG) as an advanced knowledge base engine |
-| 🔜 | **Documentation Site** — Comprehensive docs page with guides, API reference, and tutorials |
-
-> If you find DeepTutor useful, [give us a star](https://github.com/HKUDS/DeepTutor/stargazers) — it helps us keep going!
+- 自动判断“何时应该强提醒建课”
+- 多课堂批量管理后台
+- 完整的教师分析面板
+- 基于课堂结果自动生成作业 / 下一课（可作为下一阶段）
 
 ---
 
-## 🌐 Community & Ecosystem
+## 适合谁用
 
-DeepTutor stands on the shoulders of outstanding open-source projects:
+这个版本尤其适合以下场景：
 
-| Project | Role in DeepTutor |
-|:---|:---|
-| [**nanobot**](https://github.com/HKUDS/nanobot) | Ultra-lightweight agent engine powering TutorBot |
-| [**LlamaIndex**](https://github.com/run-llama/llama_index) | RAG pipeline and document indexing backbone |
-| [**ManimCat**](https://github.com/Wing900/ManimCat) | AI-driven math animation generation for Math Animator |
-
-**From the HKUDS ecosystem:**
-
-| [⚡ LightRAG](https://github.com/HKUDS/LightRAG) | [🤖 AutoAgent](https://github.com/HKUDS/AutoAgent) | [🔬 AI-Researcher](https://github.com/HKUDS/AI-Researcher) | [🧬 nanobot](https://github.com/HKUDS/nanobot) |
-|:---:|:---:|:---:|:---:|
-| Simple & Fast RAG | Zero-Code Agent Framework | Automated Research | Ultra-Lightweight AI Agent |
-
-
-## 🤝 Contributing
-
-<div align="center">
-
-We hope DeepTutor becomes a gift for the community. 🎁
-
-<a href="https://github.com/HKUDS/DeepTutor/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=HKUDS/DeepTutor&max=999" alt="Contributors" />
-</a>
-
-</div>
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on setting up your development environment, code standards, and pull request workflow.
-
-## ⭐ Star History
-
-<div align="center">
-
-<a href="https://www.star-history.com/#HKUDS/DeepTutor&type=timeline&legend=top-left">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=HKUDS/DeepTutor&type=timeline&theme=dark&legend=top-left" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=HKUDS/DeepTutor&type=timeline&legend=top-left" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=HKUDS/DeepTutor&type=timeline&legend=top-left" />
-  </picture>
-</a>
-
-</div>
-
-<div align="center">
-
-**[Data Intelligence Lab @ HKU](https://github.com/HKUDS)**
-
-[⭐ Star us](https://github.com/HKUDS/DeepTutor/stargazers) · [🐛 Report a bug](https://github.com/HKUDS/DeepTutor/issues) · [💬 Discussions](https://github.com/HKUDS/DeepTutor/discussions)
+- 老师快速备课
+- 教学设计原型验证
+- AI 教学助手产品探索
+- 把“问答式 AI”升级成“任务型教学工作流”
 
 ---
 
-Licensed under the [Apache License 2.0](LICENSE).
+## 我这版的定位
 
-<p>
-  <img src="https://visitor-badge.laobi.icu/badge?page_id=HKUDS.DeepTutor&style=for-the-badge&color=00d4ff" alt="Views">
-</p>
+相比上游 DeepTutor，这个分支更强调：
 
-</div>
+> 把 AI 从“回答问题”推进到“参与教学流程”
+
+也就是说，这不是单纯把 OpenMAIC 接进来，而是让 DeepTutor 开始具备一种新的产品能力：
+
+- 能理解教学目标
+- 能整理课堂生成意图
+- 能协同外部课堂引擎
+- 能把生成结果继续纳入学习系统
+
+这才是这次改动真正有意思的地方。
+
+---
+
+## 后续可继续扩展的方向
+
+如果继续做下去，我建议优先扩这几个方向：
+
+1. **课堂结果一键转作业**
+2. **课堂结果一键生成下节课计划**
+3. **根据学生薄弱点自动推荐补充材料**
+4. **把知识库章节直接转为课程序列**
+5. **加入教师工作台与课堂历史管理**
+
+---
+
+## 致谢
+
+- 上游项目：[HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor)
+- 互动课堂生成能力来源：OpenMAIC
+
+---
+
+如果你在做 AI 教学、互动课堂、对话式备课或教学工作流产品，这个版本会比原始的“单点问答系统”更接近一个真正可演示、可扩展的产品原型。
